@@ -10,14 +10,16 @@ const supabase = createClient(
 
 export default function LoginButton() {
   const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // 初回セッション取得
+    // 初回ログイン状態取得
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
+      setLoading(false);
     });
 
-    // ログイン状態の変化を監視
+    // 状態変化を監視
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -32,15 +34,16 @@ export default function LoginButton() {
   const signInWithGoogle = async () => {
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: {
-        redirectTo: window.location.origin,
-      },
     });
   };
 
   const signOut = async () => {
     await supabase.auth.signOut();
   };
+
+  if (loading) {
+    return <div>読み込み中...</div>;
+  }
 
   if (!user) {
     return (

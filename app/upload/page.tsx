@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
-import supabase from "@/app/lib/supabase";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
 
 export default function UploadPage() {
   const router = useRouter();
-
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [thumbnail, setThumbnail] = useState("");
-  const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,28 +30,27 @@ export default function UploadPage() {
       return;
     }
 
-    // games テーブルへ保存
+    // games テーブルに INSERT
     const { error } = await supabase.from("games").insert({
       title,
       description,
-      thumbnail,
-      url,
       user_id: user.id,
+      thumbnail: "",
     });
 
     if (error) {
       alert(error.message);
-      setLoading(false);
-      return;
+    } else {
+      alert("投稿成功！");
+      router.push("/");
     }
 
-    alert("投稿しました！");
-    router.push("/");
+    setLoading(false);
   };
 
   return (
-    <div className="max-w-xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">ゲーム投稿</h1>
+    <div className="max-w-md mx-auto mt-10">
+      <h1 className="text-xl font-bold mb-4">ゲーム投稿</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <input
@@ -69,28 +70,12 @@ export default function UploadPage() {
           required
         />
 
-        <input
-          type="text"
-          placeholder="サムネイルURL"
-          value={thumbnail}
-          onChange={(e) => setThumbnail(e.target.value)}
-          className="w-full border p-2"
-        />
-
-        <input
-          type="text"
-          placeholder="ゲームURL"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          className="w-full border p-2"
-        />
-
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-black text-white py-2"
+          className="w-full bg-blue-600 text-white py-2"
         >
-          {loading ? "送信中..." : "投稿する"}
+          {loading ? "送信中..." : "投稿"}
         </button>
       </form>
     </div>
